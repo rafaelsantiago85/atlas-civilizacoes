@@ -633,7 +633,7 @@ async function start() {
   byId = Object.fromEntries(CIVS.map(c => [c.id, c])); plById = Object.fromEntries(PLACES.map(p => [p.id, p])); evById = Object.fromEntries(EVENTS.map(e => [e.id, e]));
   if (st.sel && !({civ: byId, place: plById, event: evById}[st.sel.t] || {})[st.sel.id]) st.sel = null;
   if (st.reg !== 'all' && !BOX[st.reg]) st.reg = 'all';
-  if (QS && st.sel) { const o = st.sel.t === 'civ' ? byId[st.sel.id] : st.sel.t === 'place' ? plById[st.sel.id] : evById[st.sel.id]; if (o && !inReg(o)) st.reg = 'all'; if (!Q.has('y') && o) st.y = st.sel.t === 'event' ? o.y : st.sel.t === 'place' ? Math.max(o.a, MIN) : Math.max(o.s, MIN); }
+  if (QS && st.sel) { const o = st.sel.t === 'civ' ? byId[st.sel.id] : st.sel.t === 'place' ? plById[st.sel.id] : evById[st.sel.id]; if (o && !inReg(o)) st.reg = 'all'; if (!Q.has('y') && o) st.y = st.sel.t === 'event' ? o.y : st.sel.t === 'place' ? Math.max(o.a, MIN) : (o.kf.length ? Math.min(Math.max(o.kf.reduce((m, k) => k[3] > m[3] ? k : m, o.kf[0])[0], o.s, MIN), o.e, MAX) : Math.max(o.s, MIN)); }
   applyLang(); drawSpark();
   if (!hasD3) return;
   try { geo = await fetchProg('geo.json', g => ld.textContent = t('loading', {k: nf(Math.round(g / 1024))})); } catch (e) { ld.textContent = t('failed'); return; }
