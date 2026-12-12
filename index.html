@@ -73,7 +73,9 @@ text.lb,text.pl,text.el{font:italic 400 13px Spectral,Georgia,serif;fill:var(--i
 .tip{position:absolute;left:0;top:0;pointer-events:none;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13px;line-height:1.35;box-shadow:0 4px 14px rgba(0,0,0,.12);display:grid;max-width:260px}
 .tip span{color:var(--mute)}.tip[hidden]{display:none}
 .ter.pw{fill-opacity:.9}.ter.pw.apx{fill-opacity:.35}.ter.heg{stroke:var(--ink)!important;stroke-width:2.4}
-.mm{position:absolute;left:12px;top:12px;display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--bg)}
+.mtl{position:absolute;left:12px;top:12px;display:flex;gap:8px;flex-wrap:nowrap}
+.mm{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--bg)}
+.mtl .lang{background:var(--bg)}.mtl .lang button{height:40px;min-width:44px;font-size:14px}
 .mm button{border:0;background:none;min-height:40px;padding:0 14px;cursor:pointer;font-size:14px}.mm button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .lg{position:absolute;right:12px;bottom:12px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.3;width:min(230px,46%)}
 .lg[hidden]{display:none}@media(max-width:600px){.lg{top:60px;left:12px;right:auto;bottom:auto;width:160px;padding:6px 8px}.lg .nt{display:none}.lg .tk span:nth-child(2),.lg .tk span:nth-child(3){display:none}}.lg .gb{height:10px;border-radius:3px;margin:6px 0 2px}.lg .tk{display:flex;justify-content:space-between;color:var(--mute)}.lg .nt{color:var(--mute);margin-top:4px}
@@ -83,7 +85,7 @@ text.lb,text.pl,text.el{font:italic 400 13px Spectral,Georgia,serif;fill:var(--i
 <svg id="msvg" role="img" aria-label="Mapa"></svg>
 <p class="yb" aria-live="polite"><b id="yb"></b><span id="ybd"></span></p>
 <div class="zb"><button id="zin" aria-label="+">+</button><button id="zout" aria-label="−">−</button><button id="zre" aria-label="World"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="10" r="8"/><path d="M2 10h16M10 2c3 3 3 13 0 16M10 2c-3 3-3 13 0 16"/></svg></button></div>
-<div class="mm" role="group" id="mm"><button data-c="civ"></button><button data-c="pow"></button></div>
+<div class="mtl" id="mtl"><div class="mm" role="group" id="mm"><button data-c="civ"></button><button data-c="pow"></button></div></div>
 <div class="lg" id="lg" hidden></div>
 <div class="ld" id="ld"></div>
 <div class="tip" id="tip" hidden></div>
@@ -250,7 +252,7 @@ const st = {y: 117, sel: null, reg: 'all', speed: 100, playing: false, lang: (na
 try { const s = JSON.parse(localStorage.getItem('ancient-atlas-2') || 'null'); if (s) for (const k of ['y', 'sel', 'reg', 'speed', 'lang', 'win', 'top', 'dm', 'imp', 'tab', 'color']) if (s[k] != null) st[k] = s[k]; if (s && s.lay) Object.assign(st.lay, s.lay); if (s && s.evk) Object.assign(st.evk, s.evk); } catch (e) {}
 const Q = new URLSearchParams(location.search), QS = Q.has('y') || Q.has('civ') || Q.has('place') || Q.has('ev');
 if (Q.get('lang') === 'pt' || Q.get('lang') === 'en') st.lang = Q.get('lang');
-if (Q.get('embed')) document.documentElement.classList.add('embed');
+if (Q.get('embed')) { document.documentElement.classList.add('embed'); $('mtl').appendChild(document.querySelector('.lang')); }
 if (Q.get('view') === 'pow' || Q.get('view') === 'civ') st.color = Q.get('view');
 if (QS) { if (Q.has('y') && isFinite(+Q.get('y'))) st.y = +Q.get('y'); st.sel = Q.get('civ') ? {t: 'civ', id: Q.get('civ')} : Q.get('place') ? {t: 'place', id: Q.get('place')} : Q.get('ev') ? {t: 'event', id: Q.get('ev')} : st.sel; }
 let saveT; const save = () => { clearTimeout(saveT); saveT = setTimeout(() => { try { const {playing, ...o} = st; localStorage.setItem('ancient-atlas-2', JSON.stringify(o)); } catch (e) {} }, 300); };
@@ -342,7 +344,7 @@ function overlay() {
   if (!geo) return;
   const y = st.y, k = T.k, sel = st.sel || {}, mb = mapEl.getBoundingClientRect(), yb = mapEl.querySelector('.yb').getBoundingClientRect();
   const boxes = [[yb.left - mb.left, yb.top - mb.top, yb.right - mb.left, yb.bottom - mb.top], [MW - 60, 0, MW, 170]];
-  for (const el of [$('mm'), $('lg')]) if (!el.hidden) { const r = el.getBoundingClientRect(); boxes.push([r.left - mb.left - 4, r.top - mb.top - 4, r.right - mb.left + 4, r.bottom - mb.top + 4]); }
+  for (const el of [$('mtl'), $('lg')]) if (!el.hidden) { const r = el.getBoundingClientRect(); boxes.push([r.left - mb.left - 4, r.top - mb.top - 4, r.right - mb.left + 4, r.bottom - mb.top + 4]); }
   const hit = b => boxes.some(o => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]);
   const inV = (x, yy) => x > 2 && x < MW - 2 && yy > 2 && yy < MH - 2;
   // places
