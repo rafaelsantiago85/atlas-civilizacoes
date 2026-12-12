@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ancient civilizations atlas</title>
+<meta name="claude:search" content="An interactive bilingual (Portuguese and English) atlas of 55 ancient and classical civilizations and empires, from Sumer and Egypt to the Mongols and the Inca. A time slider moves through 5,000 years while detailed territories grow and shrink on a world map, with cities, monuments and historical events marked and filterable, a ranking of the largest powers in each era, and a timeline chart of rises and falls. Works like a historical atlas combined with a chronological chart of empires.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600&family=Spectral:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a museum atlas — calm, exact, a little ceremonial
+   IDEA: a hand-tinted historical atlas plate bound to a chronological chart of empires
+   PICTURE: the world map itself, pigment-tinted territories over stone land, with cities, monuments and events pinned on it
+   COLOUR and TYPE: white ground, pale sea, stone land, one earth pigment per civilization; Cinzel for title and year, Spectral for text
+   LAYOUT: map with side panel, controls and filters under the map, full-width timeline below; stacks on phones */
+:root{color-scheme:light dark;--bg:light-dark(#fbfbf9,#0f1315);--ink:light-dark(#1b2023,#e9e7e2);--mute:light-dark(#5b6266,#9ea5a8);--line:light-dark(#dcdfdf,#2b3134);--panel:light-dark(#f1f3f1,#172024);--sea:light-dark(#cfe0e3,#14262d);--land:light-dark(#e9e5dc,#2a302d);--coast:light-dark(#b3ad9e,#435049);--river:light-dark(#86afba,#3b6b7a);--halo:light-dark(rgba(251,251,249,.92),rgba(12,16,18,.9));--fo:.58}
+:root[data-theme=light]{color-scheme:light;--fo:.58}:root[data-theme=dark]{color-scheme:dark;--fo:.7}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--fo:.7}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Spectral,Georgia,serif;overflow-x:clip}
+h1,h2,h3{margin:0;font-weight:600;line-height:1.1}h2,h3{font-size:20px}
+button,select{font:inherit;color:inherit}a{color:inherit}
+.band{padding:clamp(24px,3vw,40px) max(4vw,16px)}
+.fig{position:relative}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.scroll{overflow-x:auto}.chip{flex:none;display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:6px 13px;border:1px solid var(--line);border-radius:999px;background:var(--bg);cursor:pointer;font-size:15px;white-space:nowrap}
+.chip:hover{border-color:var(--mute)}.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.embed .hd,.embed .src{display:none}.embed .atlas{padding-top:12px}
+</style>
+</head>
+<body>
+
+<header class="band hd">
+<style>.hd{max-width:1440px;margin:auto;padding-bottom:16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 32px;align-items:end}
+.hd h1{font:600 clamp(28px,4vw,44px)/1.05 Cinzel,Georgia,serif;text-wrap:balance;max-width:24ch}.hd p{margin:0;max-width:62ch;color:var(--mute);grid-column:1/-1}
+.lang{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;align-self:start}.lang button{border:0;background:none;min-width:48px;height:40px;cursor:pointer;font-size:15px}.lang button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+@media(min-width:900px){.hd p{grid-column:1}}</style>
+<h1 data-t="title">Ascensão e queda das civilizações antigas</h1>
+<div class="lang" role="group" aria-label="Idioma / Language"><button data-l="pt">PT</button><button data-l="en">EN</button></div>
+<p data-t="intro"></p>
+</header>
+
+<main class="atlas">
+<style>.atlas{display:grid;gap:0 28px;padding:0 max(4vw,16px);max-width:1440px;margin:auto}
+@media(min-width:1000px){.atlas{grid-template-columns:minmax(0,1fr) 350px}}
+.map{height:clamp(300px,60vw,660px);background:var(--sea);border-radius:12px;overflow:hidden;touch-action:none}
+@media(min-width:1000px){.map{height:clamp(420px,64vh,680px)}}
+.map svg{cursor:grab}.map svg:active{cursor:grabbing}
+.grat{fill:none;stroke:var(--ink);stroke-opacity:.07;vector-effect:non-scaling-stroke}
+.land{fill:var(--land);stroke:var(--coast);stroke-width:.6;vector-effect:non-scaling-stroke}
+.lake{fill:var(--sea);stroke:var(--river);stroke-width:.5;vector-effect:non-scaling-stroke}
+.riv{fill:none;stroke:var(--river);stroke-width:1;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.ter{fill-opacity:var(--fo);stroke-width:1;stroke-linejoin:round;vector-effect:non-scaling-stroke;cursor:pointer;transition:fill-opacity .2s}
+.ter.apx{fill-opacity:calc(var(--fo)*.55);stroke-dasharray:5 3}
+.ter.dom{stroke:var(--ink)!important;stroke-width:1.4;stroke-opacity:.7}
+.ter.dim{fill-opacity:calc(var(--fo)*.35);stroke-opacity:.5}.ter.hov,.ter.on{fill-opacity:.88;stroke-width:2.4}
+.gone{pointer-events:none}
+text.lb,text.pl,text.el{font:italic 400 13px Spectral,Georgia,serif;fill:var(--ink);paint-order:stroke;stroke:var(--halo);stroke-width:4px;stroke-linejoin:round;pointer-events:none}
+.lb.on,.lb.dm{font-style:normal;font-weight:600}.pl{font-style:normal}.el{font-style:normal;font-weight:600}
+.pm{cursor:pointer}.pm .hit,.em .hit{fill:transparent;stroke:none}
+.pm .cap{fill:var(--ink);stroke:var(--halo);stroke-width:1.6}.pm .cty{fill:var(--bg);stroke:var(--ink);stroke-width:1.6}.pm .sit{fill:var(--ink);stroke:var(--halo);stroke-width:1.2}
+.pm.on .cap,.pm.on .cty,.pm.on .sit{stroke:#e0a100;stroke-width:2.5}
+.em{cursor:pointer}.em .bd{stroke:var(--halo);stroke-width:1.6}.em .gl{fill:none;stroke:#fff;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}.em .gl.f{fill:#fff;stroke:none}
+.em.on .bd{stroke:var(--ink);stroke-width:2.5}
+.em .pulse{fill:none;stroke-width:2;animation:pulse 1.4s ease-out infinite}
+@keyframes pulse{from{r:7;opacity:.9}to{r:20;opacity:0}}
+.yb{position:absolute;left:16px;bottom:12px;margin:0;pointer-events:none;text-shadow:0 0 10px var(--sea),0 0 3px var(--sea)}
+.yb b{display:block;font:600 clamp(30px,5.4vw,56px)/1 Cinzel,Georgia,serif;font-variant-numeric:lining-nums}.yb span{display:block;font-size:13px;margin-top:4px}
+.zb{position:absolute;right:10px;top:10px;display:grid;gap:6px}
+.zb button{width:44px;height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);cursor:pointer;font-size:20px;line-height:1;display:grid;place-items:center}
+.ld{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);pointer-events:none;text-align:center;padding:16px}
+.tip{position:absolute;left:0;top:0;pointer-events:none;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13px;line-height:1.35;box-shadow:0 4px 14px rgba(0,0,0,.12);display:grid;max-width:260px}
+.tip span{color:var(--mute)}.tip[hidden]{display:none}</style>
+<section aria-label="Mapa">
+<div class="fig map" id="map">
+<svg id="msvg" role="img" aria-label="Mapa"></svg>
+<p class="yb" aria-live="polite"><b id="yb"></b><span id="ybd"></span></p>
+<div class="zb"><button id="zin" aria-label="+">+</button><button id="zout" aria-label="−">−</button><button id="zre" aria-label="World"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="10" r="8"/><path d="M2 10h16M10 2c3 3 3 13 0 16M10 2c-3 3-3 13 0 16"/></svg></button></div>
+<div class="ld" id="ld"></div>
+<div class="tip" id="tip" hidden></div>
+</div>
+
+<style>.ctl{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto auto;gap:8px;align-items:center;margin:14px 0 8px}
+.ib{width:44px;height:44px;border:1px solid var(--line);border-radius:50%;background:var(--bg);cursor:pointer;display:grid;place-items:center;font-size:13px}
+.ib.go{width:52px;height:52px;background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.sl{position:relative;height:52px;container-type:inline-size}.sl svg{position:absolute;left:0;right:0;top:4px;width:100%;height:30px}.sl svg path{fill:var(--ink);opacity:.13}
+.sl input{position:absolute;left:0;right:0;top:4px;width:100%;height:30px;margin:0;background:none;-webkit-appearance:none;appearance:none;cursor:pointer}
+.sl input::-webkit-slider-runnable-track{height:30px;border-bottom:2px solid var(--ink)}
+.sl input::-moz-range-track{height:30px;border-bottom:2px solid var(--ink);background:none}
+.sl input::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:30px;border-radius:9px;background:var(--ink);border:3px solid var(--bg);box-shadow:0 0 0 1px var(--ink)}
+.sl input::-moz-range-thumb{width:12px;height:24px;border-radius:9px;background:var(--ink);border:3px solid var(--bg)}
+.st{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;font-size:13px;color:var(--mute);gap:8px}.st span{white-space:nowrap}
+@container (max-width:430px){.st .mid{display:none}}
+.sp{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.sp button{border:0;background:none;min-width:40px;height:40px;cursor:pointer;font-size:13px}.sp button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+@media(max-width:600px){.ctl{grid-template-columns:auto minmax(0,1fr) auto}.ctl .sk{display:none}.sp{grid-column:1/-1;justify-self:start}}
+.mo{display:flex;gap:8px;padding-bottom:4px;margin-bottom:12px}.mo b{font-weight:600}
+.flt{border:1px solid var(--line);border-radius:12px;margin-bottom:24px}
+.flt summary{cursor:pointer;padding:12px 16px;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:12px;min-height:44px;align-items:center}
+.flt summary::-webkit-details-marker{display:none}.flt summary::after{content:"+";font-size:20px;color:var(--mute)}.flt[open] summary::after{content:"−"}
+.flt summary span{font-weight:400;font-size:13px;color:var(--mute);margin-left:auto}
+.fg{display:grid;gap:12px;padding:0 16px 16px}.fr{display:grid;grid-template-columns:9em minmax(0,1fr);gap:8px 12px;align-items:start}
+.fr>b{font-size:13px;font-weight:400;color:var(--mute);padding-top:10px}.fr>div{display:flex;flex-wrap:wrap;gap:8px}
+@media(max-width:600px){.fr{grid-template-columns:1fr}.fr>b{padding-top:0}}
+.chip svg{flex:none}.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}.seg button{border:0;background:none;min-height:40px;padding:0 12px;cursor:pointer;font-size:15px}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}</style>
+<div class="ctl">
+<button class="ib sk" id="back">−100</button>
+<button class="ib go" id="play"><svg id="pi" width="18" height="18" viewBox="0 0 18 18" fill="currentColor"><path d="M4 2l12 7-12 7z"/></svg></button>
+<div class="sl"><svg id="spark" aria-hidden="true" preserveAspectRatio="none"></svg><input id="yr" type="range" min="-3500" max="1550" step="1"><div class="st"><span id="stmin"></span><span class="mid" data-t="shade"></span><span id="stmax"></span></div></div>
+<button class="ib sk" id="fwd">+100</button>
+<div class="sp" role="group"><button data-s="50">1×</button><button data-s="100">2×</button><button data-s="200">4×</button></div>
+</div>
+<div class="mo scroll" id="moments"></div>
+<details class="flt" id="flt" open>
+<summary><span data-t="filters" style="font-weight:600;color:var(--ink);font-size:16px;margin:0"></span><span id="fsum"></span></summary>
+<div class="fg">
+<div class="fr"><b data-t="layers"></b><div id="flay"></div></div>
+<div class="fr"><b data-t="region"></b><div id="freg"></div></div>
+<div class="fr"><b data-t="dominance"></b><div><span class="seg" id="ftop"></span><span class="seg" id="fdm"></span></div></div>
+<div class="fr"><b data-t="evkinds"></b><div id="fevk"></div></div>
+<div class="fr"><b data-t="evwin"></b><div><span class="seg" id="fwin"></span></div></div>
+<div class="fr"><b data-t="placeset"></b><div><span class="seg" id="fimp"></span></div></div>
+</div>
+</details>
+</section>
+
+<style>.panel{padding-bottom:12px}
+.card{background:var(--panel);border-radius:12px;padding:16px 18px;margin-bottom:20px}
+.card .hint{margin:0;color:var(--mute)}.card .hint b{color:var(--ink);font-weight:600}
+.dh{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:start}
+.sw{width:14px;height:14px;border-radius:4px;background:var(--c);margin-top:4px;flex:none}
+.sub{font-size:13px;color:var(--mute);margin-top:4px}.x{border:0;background:none;width:40px;height:40px;margin:-8px -10px 0 0;cursor:pointer;font-size:22px;color:var(--mute)}
+.facts{margin:14px 0 10px;display:grid;gap:8px}.facts div{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:8px}
+.facts dt{font-size:13px;color:var(--mute);padding-top:2px}.facts dd{margin:0}.facts small{display:block;font-size:13px;color:var(--mute)}
+.card p.ds{margin:0 0 14px}.jumps{display:flex;flex-wrap:wrap;gap:8px}.jumps .chip{font-size:13px}
+.tabs{display:flex;border-bottom:1px solid var(--line);gap:4px}.tabs button{border:0;background:none;padding:10px 10px;min-height:44px;cursor:pointer;font-size:15px;color:var(--mute);border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs button[aria-selected=true]{color:var(--ink);font-weight:600;border-color:var(--ink)}
+.ah{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:12px 0 6px}.ah h2{font-size:16px}.ah span{font-size:13px;color:var(--mute)}
+.al{list-style:none;margin:0;padding:0;display:grid}
+@media(min-width:600px) and (max-width:999px){.al.two{grid-template-columns:1fr 1fr;column-gap:16px}}
+.al button{width:100%;display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:3px 10px;align-items:center;padding:8px 10px;min-height:44px;border:0;border-radius:8px;background:none;text-align:left;cursor:pointer}
+.al button:hover,.al button.hov{background:var(--panel)}.al button.on{background:var(--panel);box-shadow:inset 3px 0 0 var(--c)}
+.al i{width:12px;height:12px;border-radius:3px;background:var(--c)}.al .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.al .d{font-size:13px;color:var(--mute);white-space:nowrap}
+.al .pg{grid-column:2/4;height:3px;background:var(--line);border-radius:2px;overflow:hidden}.al .pg b{display:block;height:100%;background:var(--c)}
+.al .rk{grid-template-columns:22px 14px minmax(0,1fr) auto}.al .rk .no{font-weight:600;font-size:15px}.al .rk .pg{grid-column:3/5;height:6px}.al .rk.top .n{font-weight:600}
+.al .ev{grid-template-columns:18px minmax(0,1fr) auto}
+.al .empty,.note{color:var(--mute);padding:10px 0;font-size:13px}</style>
+<aside class="panel" aria-label="Detalhes">
+<div class="card" id="detail"></div>
+<div class="tabs" role="tablist"><button role="tab" data-tab="dom" data-t="tabdom"></button><button role="tab" data-tab="civ" data-t="tabciv"></button><button role="tab" data-tab="ev" data-t="tabev"></button></div>
+<div class="ah"><h2 id="lh"></h2><span id="ln"></span></div>
+<ul class="al" id="list"></ul>
+<p class="note" id="lnote"></p>
+</aside>
+</main>
+
+<section class="band tl">
+<style>.tl{max-width:1440px;margin:auto;padding-top:clamp(28px,4vw,56px)}
+.tl .hdr{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 24px;border-top:1px solid var(--line);padding-top:24px}
+.tl .hdr p{margin:0;color:var(--mute);max-width:74ch}
+.tlf{margin-top:14px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.tlf text{font:13px Spectral,Georgia,serif;fill:var(--mute)}.tlf .rh{font-weight:600;fill:var(--ink)}
+.tlf .gr{stroke:var(--line)}.tlf .hit{fill:transparent}.tlf .row,.tlf .seg,.tlf .tev{cursor:pointer}
+.tlf .br{opacity:.45}.tlf .row.act .br{opacity:1}.tlf .row.act .nm{fill:var(--ink);font-weight:600}
+.tlf .row.hov .hit,.tlf .row.on .hit{fill:var(--panel)}.tlf .row.on .br{stroke:var(--ink);stroke-width:1.5}
+.tlf .row.dim{opacity:.28}.tlf .sn{stroke:var(--bg);stroke-width:1.2;opacity:.8}
+.tlf .seg text{fill:#fff;font-size:12px;pointer-events:none}.tlf .seg rect{stroke:var(--bg);stroke-width:1}
+.tlf .tev .bd{stroke:var(--bg);stroke-width:1}
+.tlf .cur line{stroke:var(--ink);stroke-width:1.5}.tlf .cur text{fill:var(--ink);font-weight:600;paint-order:stroke;stroke:var(--bg);stroke-width:8px}</style>
+<div class="hdr"><h2 data-t="tltitle"></h2><p data-t="tltext"></p></div>
+<div class="fig tlf" id="tlf"><svg id="tsvg" role="img"></svg></div>
+</section>
+
+<footer class="band src">
+<style>.src{max-width:1440px;margin:auto;color:var(--mute);font-size:15px}.src h2{color:var(--ink);font-size:16px;margin-bottom:6px}.src p{margin:0 0 10px;max-width:80ch}.src>div{border-top:1px solid var(--line);padding-top:20px;display:grid;gap:4px 40px}@media(min-width:900px){.src>div{grid-template-columns:1fr 1fr}}</style>
+<div>
+<section><h2 data-t="howh"></h2><p data-t="how1"></p><p data-t="how2"></p></section>
+<section><h2 data-t="srch"></h2><p id="srcp"></p></section>
+</div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const MIN = -3500, MAX = 1550, KM = 6371.0088;
+const KINDS = ['battle', 'founding', 'fall', 'politics', 'culture', 'building'];
+const KCOL = {battle: '#c0392b', founding: '#1f7a4d', fall: '#8d6e63', politics: '#2f5fa7', culture: '#8e44ad', building: '#b9770e'};
+const GLY = {battle: ['M-3,-3L3,3M3,-3L-3,3', 0], founding: ['M0,-3.6V3.6M-3.6,0H3.6', 0], fall: ['M-3.4,-2.2H3.4L0,3.2Z', 1], politics: ['M0,-3.6L3.6,0L0,3.6L-3.6,0Z', 1],
+  culture: ['M0,-4L1.1,-1.2L4,-1.2L1.7,0.6L2.5,3.5L0,1.8L-2.5,3.5L-1.7,0.6L-4,-1.2L-1.1,-1.2Z', 1], building: ['M-3.5,3H3.5L0,-3.6Z', 1]};
+const MOMENTS = [
+  {y: -2560, c: 'egypt', t: ['Great Pyramid of Giza', 'Grande Pirâmide de Gizé']}, {y: -1754, c: 'babylonia', t: ["Hammurabi's code", 'Código de Hamurábi']},
+  {y: -1274, c: 'hittite', t: ['Battle of Kadesh', 'Batalha de Kadesh']}, {y: -500, c: 'persia', t: ['Persia at its height', 'Pérsia no auge']},
+  {y: -323, c: 'macedon', t: ['Death of Alexander', 'Morte de Alexandre']}, {y: -100, c: 'qinhan', t: ['Rome, Parthia and Han', 'Roma, Pártia e Han']},
+  {y: 117, c: 'rome', t: ['Rome at its largest', 'Roma no auge']}, {y: 450, c: 'teotihuacan', t: ['Teotihuacan at its height', 'Teotihuacan no auge']},
+  {y: 720, c: 'umayyad', t: ['Umayyad Caliphate', 'Califado Omíada']}, {y: 1150, c: 'khmer', t: ['Angkor Wat built', 'Construção de Angkor Wat']},
+  {y: 1280, c: 'mongol', t: ['Mongol Empire at its peak', 'Império Mongol no auge']}, {y: 1324, c: 'mali', t: ["Mansa Musa's pilgrimage", 'Peregrinação de Mansa Musa']},
+  {y: 1500, c: 'inca', t: ['Aztecs and Inca', 'Astecas e incas']}];
+const TX = {
+ en: {title: 'Rise and fall of ancient civilizations', intro: 'Move through 5,000 years, from the first cities of Sumer to the Inca. Watch 55 civilizations and empires gain and lose ground, see the cities, monuments and events that marked them, and find out which powers dominated each age.',
+  play: 'Play', pause: 'Pause', back: 'Back 100 years', fwd: 'Forward 100 years', year: 'Year', speed: 'Playback speed', shade: 'shading: how many civilizations existed', moments: 'Jump to a moment',
+  filters: 'Filters', layers: 'Show on map', region: 'Region', dominance: 'Dominant powers', evkinds: 'Event types', evwin: 'Events within', placeset: 'Cities and sites', all: 'All regions',
+  L_ter: 'Territories', L_city: 'Cities', L_site: 'Sites & monuments', L_ev: 'Events', L_dom: 'Dominance', L_riv: 'Rivers', top: 'Top', hl: 'Highlight', only: 'Only these',
+  K_battle: 'Battles', K_founding: 'Foundings', K_fall: 'Falls & destruction', K_politics: 'Politics & treaties', K_culture: 'Culture, faith & science', K_building: 'Buildings',
+  W_25: '±25 yrs', W_100: '±100 yrs', W_250: '±250 yrs', W_all: 'all', imp1: 'Main only', imp3: 'All',
+  tabdom: 'Dominant', tabciv: 'Civilizations', tabev: 'Events', domh: 'Largest powers in {y}', domnote: 'Ranked by the area of each territory as mapped; dashed, approximate outlines are left out. Area is a rough proxy for power: steppe empires cover vast, thinly settled land.',
+  civh: 'In {y}', evh: 'Events near {y}', nciv: '{n} civilizations', nev: '{n} events', inreg: ' in this region', evempty: 'No events in this time window. Widen it in the filters.', civempty: 'No civilization in this region at this date.',
+  hint: '<b>Pick something</b> on the map, in the lists below or on the timeline: a territory, a city or site, or an event.', largest: 'Largest power: {n}',
+  life: 'Lifespan', years: 'about {n} years', inY: 'In {y}', bmap: 'borders as mapped for {a}', near: ' (nearest map)', apx: 'Approximate outline from a less precise source', notyet: 'Not on the map: it had not yet risen', noterr: 'No territory of its own on the map at this date (under foreign rule, or no data)', gone: 'Not on the map: it had already fallen',
+  widest: 'Largest mapped', onmap: 'on the {a} map', rise: 'Rise', peak: 'Widest', fall: 'Fall', rank: 'Rank in {y}', of: '{r} of {n} by area',
+  capital: 'Capital', city: 'City', site: 'Site or monument', period: 'Period', since: 'from {a}', civ: 'Civilization', involved: 'Involved', goto: 'Go to {y}', zoom: 'Zoom in', close: 'Close',
+  tltitle: 'When they rose and fell', tltext: 'The top band shows the three largest powers at each moment, then the events, then one bar per civilization from its conventional start to its end (white ticks mark when its borders change). Drag across the chart to move through time; tap a bar, band or event to open it.',
+  podium: 'Largest', evrow: 'Events', loading: 'Loading borders… {k} KB', failed: 'The borders could not load. The timeline still works.', nolib: 'The map library could not load. The timeline still works.',
+  howh: 'How to read the map', how1: 'Most territories come from Cliopatria, a dataset that redraws each state whenever its borders change, so shapes now shift every few years or decades. For the ancient Andes, Great Zimbabwe and a few early periods there is no such data; those outlines come from an older, coarser source and are drawn dashed and paler. Many early states held cities and river valleys rather than fixed frontiers, so read the shading as approximate reach.',
+  how2: 'Start and end dates are conventional and rounded; historians differ, especially for early cultures. Dominance is ranked by mapped area, which favours large, thinly populated empires; it says nothing about population, wealth or culture.', srch: 'Sources',
+  src: 'Borders: <a href="https://github.com/Seshat-Global-History-Databank/cliopatria">Cliopatria</a> (Seshat Global History Databank, CC BY 4.0), simplified and trimmed to coastlines; for a few cultures, <a href="https://github.com/aourednik/historical-basemaps">historical-basemaps</a> by André Ourednik (GPL-3.0). Coastlines, rivers and lakes: <a href="https://www.naturalearthdata.com/">Natural Earth</a> (public domain). Dates, places, events and summaries compiled from standard historical references.',
+  km_m: '{v} million km²', km_k: '{v} km²', km_s: 'under 1,000 km²', bce: 'BCE', ce: 'CE'},
+ pt: {title: 'Ascensão e queda das civilizações antigas', intro: 'Percorra 5.000 anos, das primeiras cidades da Suméria aos incas. Veja 55 civilizações e impérios ganharem e perderem território, as cidades, os monumentos e os eventos que marcaram cada um, e quais potências dominavam cada época.',
+  play: 'Reproduzir', pause: 'Pausar', back: 'Voltar 100 anos', fwd: 'Avançar 100 anos', year: 'Ano', speed: 'Velocidade', shade: 'sombra: quantas civilizações existiam', moments: 'Ir para um momento',
+  filters: 'Filtros', layers: 'Mostrar no mapa', region: 'Região', dominance: 'Potências dominantes', evkinds: 'Tipos de evento', evwin: 'Eventos a até', placeset: 'Cidades e sítios', all: 'Todas as regiões',
+  L_ter: 'Territórios', L_city: 'Cidades', L_site: 'Sítios e monumentos', L_ev: 'Eventos', L_dom: 'Dominância', L_riv: 'Rios', top: 'Top', hl: 'Destacar', only: 'Só estas',
+  K_battle: 'Batalhas', K_founding: 'Fundações', K_fall: 'Quedas e destruições', K_politics: 'Política e tratados', K_culture: 'Cultura, fé e ciência', K_building: 'Construções',
+  W_25: '±25 anos', W_100: '±100 anos', W_250: '±250 anos', W_all: 'todos', imp1: 'Só as principais', imp3: 'Todas',
+  tabdom: 'Dominantes', tabciv: 'Civilizações', tabev: 'Eventos', domh: 'Maiores potências em {y}', domnote: 'Ranking pela área de cada território no mapa; contornos aproximados (tracejados) ficam de fora. Área é uma medida aproximada de poder: impérios das estepes cobrem terras enormes e pouco povoadas.',
+  civh: 'Em {y}', evh: 'Eventos perto de {y}', nciv: '{n} civilizações', nev: '{n} eventos', inreg: ' nesta região', evempty: 'Nenhum evento nessa janela de tempo. Aumente a janela nos filtros.', civempty: 'Nenhuma civilização nesta região nessa data.',
+  hint: '<b>Escolha algo</b> no mapa, nas listas abaixo ou na linha do tempo: um território, uma cidade ou sítio, ou um evento.', largest: 'Maior potência: {n}',
+  life: 'Duração', years: 'cerca de {n} anos', inY: 'Em {y}', bmap: 'fronteiras do mapa de {a}', near: ' (mapa mais próximo)', apx: 'Contorno aproximado, de uma fonte menos precisa', notyet: 'Fora do mapa: ainda não tinha surgido', noterr: 'Sem território próprio no mapa nesta data (sob domínio estrangeiro ou sem dados)', gone: 'Fora do mapa: já tinha caído',
+  widest: 'Maior área', onmap: 'no mapa de {a}', rise: 'Ascensão', peak: 'Auge', fall: 'Queda', rank: 'Posição em {y}', of: '{r}ª de {n} por área',
+  capital: 'Capital', city: 'Cidade', site: 'Sítio ou monumento', period: 'Período', since: 'desde {a}', civ: 'Civilização', involved: 'Envolvidos', goto: 'Ir para {y}', zoom: 'Aproximar', close: 'Fechar',
+  tltitle: 'Quando surgiram e caíram', tltext: 'A faixa de cima mostra as três maiores potências em cada momento; depois vêm os eventos e uma barra por civilização, do início ao fim convencionais (os traços brancos marcam quando as fronteiras mudam). Arraste pelo gráfico para andar no tempo; toque numa barra, faixa ou evento para abri-lo.',
+  podium: 'Maiores', evrow: 'Eventos', loading: 'Carregando fronteiras… {k} KB', failed: 'Não foi possível carregar as fronteiras. A linha do tempo continua funcionando.', nolib: 'Não foi possível carregar a biblioteca do mapa. A linha do tempo continua funcionando.',
+  howh: 'Como ler o mapa', how1: 'A maioria dos territórios vem do Cliopatria, uma base que redesenha cada Estado sempre que suas fronteiras mudam; por isso os contornos agora mudam a cada poucos anos ou décadas. Para os Andes antigos, o Grande Zimbábue e alguns períodos muito antigos não há esses dados; esses contornos vêm de uma fonte mais antiga e grosseira e aparecem tracejados e mais claros. Muitos Estados antigos controlavam cidades e vales de rios, não fronteiras fixas: leia as áreas como alcance aproximado.',
+  how2: 'As datas de início e fim são convencionais e arredondadas; os historiadores divergem, sobretudo para as culturas mais antigas. A dominância é medida pela área no mapa, o que favorece impérios grandes e pouco povoados; não diz nada sobre população, riqueza ou cultura.', srch: 'Fontes',
+  src: 'Fronteiras: <a href="https://github.com/Seshat-Global-History-Databank/cliopatria">Cliopatria</a> (Seshat Global History Databank, CC BY 4.0), simplificadas e recortadas pela linha de costa; para algumas culturas, <a href="https://github.com/aourednik/historical-basemaps">historical-basemaps</a>, de André Ourednik (GPL-3.0). Costas, rios e lagos: <a href="https://www.naturalearthdata.com/">Natural Earth</a> (domínio público). Datas, lugares, eventos e resumos reunidos a partir de referências históricas consagradas.',
+  km_m: '{v} milhões de km²', km_s: 'menos de 1.000 km²', km_k: '{v} km²', bce: 'a.C.', ce: 'd.C.'}};
+let DATA = null, CIVS = [], REGS = [], PLACES = [], EVENTS = [], byId = {}, plById = {}, evById = {};
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const st = {y: 117, sel: null, reg: 'all', speed: 100, playing: false, lang: (navigator.language || 'pt').toLowerCase().startsWith('pt') ? 'pt' : 'en',
+  lay: {ter: 1, city: 1, site: 1, ev: 1, dom: 1, riv: 1}, evk: {battle: 1, founding: 1, fall: 1, politics: 1, culture: 1, building: 1}, win: 100, top: 3, dm: 'hl', imp: 3, tab: 'dom'};
+try { const s = JSON.parse(localStorage.getItem('ancient-atlas-2') || 'null'); if (s) for (const k of ['y', 'sel', 'reg', 'speed', 'lang', 'win', 'top', 'dm', 'imp', 'tab']) if (s[k] != null) st[k] = s[k]; if (s && s.lay) Object.assign(st.lay, s.lay); if (s && s.evk) Object.assign(st.evk, s.evk); } catch (e) {}
+const Q = new URLSearchParams(location.search), QS = Q.has('y') || Q.has('civ') || Q.has('place') || Q.has('ev');
+if (Q.get('lang') === 'pt' || Q.get('lang') === 'en') st.lang = Q.get('lang');
+if (Q.get('embed')) document.documentElement.classList.add('embed');
+if (QS) { if (Q.has('y') && isFinite(+Q.get('y'))) st.y = +Q.get('y'); st.sel = Q.get('civ') ? {t: 'civ', id: Q.get('civ')} : Q.get('place') ? {t: 'place', id: Q.get('place')} : Q.get('ev') ? {t: 'event', id: Q.get('ev')} : st.sel; }
+let saveT; const save = () => { clearTimeout(saveT); saveT = setTimeout(() => { try { const {playing, ...o} = st; localStorage.setItem('ancient-atlas-2', JSON.stringify(o)); } catch (e) {} }, 300); };
+const L = () => st.lang === 'pt' ? 1 : 0, tr = a => a ? a[L()] : '';
+const t = (k, v) => { let s = TX[st.lang][k] ?? TX.en[k] ?? k; if (v) for (const x in v) s = s.replace('{' + x + '}', v[x]); return s; };
+const esc = s => String(s).replace(/[&<>"']/g, m => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[m]));
+const fy = y => y < 0 ? `${-y} ${t('bce')}` : `${y} ${t('ce')}`;
+const fr = (a, b) => a < 0 && b < 0 ? `${-a}–${-b} ${t('bce')}` : a > 0 ? `${a}–${b} ${t('ce')}` : `${-a} ${t('bce')} – ${b} ${t('ce')}`;
+const nf = (v, d) => v.toLocaleString(st.lang === 'pt' ? 'pt-BR' : 'en', {maximumFractionDigits: d || 0, minimumFractionDigits: d || 0});
+const km = n => n >= 1e6 ? t('km_m', {v: nf(n / 1e6, 1)}).replace('milhões', n < 1.95e6 ? 'milhão' : 'milhões') : n >= 1000 ? t('km_k', {v: nf(Math.round(n / 1000) * 1000)}) : t('km_s');
+const kmS = n => n >= 1e6 ? nf(n / 1e6, 1) + (st.lang === 'pt' ? ' mi km²' : 'M km²') : nf(Math.round(n / 1000)) + (st.lang === 'pt' ? ' mil km²' : 'k km²');
+const yrs = (a, b) => nf(b - a - (a < 0 && b > 0 ? 1 : 0));
+const inReg = o => st.reg === 'all' || (o.r || o.region) === st.reg;
+const alive = (c, y) => c.s <= y && y <= c.e;
+function kfOf(c, y) { const K = c.kf; let lo = -1, hi = -1; for (let i = 0; i < K.length; i++) { const k = K[i]; if (k[0] <= y && y <= k[1]) return i; if (k[1] < y) lo = i; else if (hi < 0 && k[0] > y) hi = i; }
+  if (lo < 0) return hi < 0 || K[hi][0] - y > 150 ? -1 : hi; if (hi < 0) return y - K[lo][1] > 150 ? -1 : lo;
+  const dl = y - K[lo][1], dh = K[hi][0] - y;
+  if (K[lo][2] === 'c' && K[hi][2] === 'c') return dl <= 10 ? lo : -1; // a real gap in the data: no territory of its own then
+  return dl > 150 && dh < dl ? hi : lo; }
+function kfNear(c, y) { const K = c.kf; let b = 0, bd = 1e9; K.forEach((k, i) => { const d = y < k[0] ? k[0] - y : y > k[1] ? y - k[1] : 0; if (d < bd) { bd = d; b = i; } }); return b; }
+const livingAt = y => CIVS.filter(c => alive(c, y) && inReg(c));
+const activeAt = y => CIVS.filter(c => alive(c, y) && inReg(c) && c.kf.length && kfOf(c, y) >= 0);
+const ranking = y => activeAt(y).map(c => { const k = c.kf[kfOf(c, y)]; return {c, a: k[2] === 'h' ? -1 : k[3]}; }).filter(o => o.a >= 0).sort((p, q) => q.a - p.a);
+const evVis = (e, y) => st.evk[e.k] && inReg(e) && (st.win === 0 || Math.abs(e.y - y) <= st.win);
+const plVis = (p, y) => p.a <= y && y <= p.b && inReg(p) && (p.k === 'site' ? st.lay.site : st.lay.city) && p.i <= st.imp;
+
+/* ---------- map ---------- */
+const mapEl = $('map'), tip = $('tip'), ld = $('ld'), hasD3 = !!(window.d3 && window.topojson);
+let svgM, gZ, gG, gLd, gK, gR, gT, gO, gP, gE, proj, path, zoom, T = {k: 1, apply: p => p, applyY: y => y}, MW = 0, MH = 0, geo = null, landF, lakeF, rivF, hov = null, domSet = new Map();
+const feats = new Map(), dC = new Map(), cC = new Map();
+const key = (c, y) => c.id + '|' + kfOf(c, y);
+const dOf = k => { if (!dC.has(k)) dC.set(k, feats.has(k) ? path(feats.get(k)) || '' : ''); return dC.get(k); };
+const cenOf = k => { if (!cC.has(k)) { const f = feats.get(k); let best = null, ba = -1; if (f) for (const p of f.geometry.coordinates) { const g = {type: 'Polygon', coordinates: p}, a = d3.geoArea(g); if (a > ba && a < 2 * Math.PI) { ba = a; best = g; } } cC.set(k, best ? {c: path.centroid(best), b: path.bounds(f)} : {c: [-999, -999], b: [[-999, -999], [-999, -999]]}); } return cC.get(k); };
+const cv = document.createElement('canvas').getContext('2d');
+const tw = (s, b, it) => { cv.font = `${it ? 'italic ' : ''}${b ? '600' : '400'} 13px Spectral, Georgia, serif`; return cv.measureText(s).width; };
+if (hasD3) {
+  svgM = d3.select('#msvg'); gZ = svgM.append('g');
+  gG = gZ.append('path').attr('class', 'grat'); gLd = gZ.append('path').attr('class', 'land'); gK = gZ.append('path').attr('class', 'lake');
+  gR = gZ.append('path').attr('class', 'riv'); gT = gZ.append('g'); gP = svgM.append('g'); gE = svgM.append('g'); gO = svgM.append('g');
+  proj = d3.geoNaturalEarth1(); path = d3.geoPath(proj); T = d3.zoomIdentity;
+  zoom = d3.zoom().scaleExtent([1, 24]).on('zoom', e => { T = e.transform; gZ.attr('transform', T); overlay(); });
+  svgM.call(zoom).on('click', e => { if (!e.defaultPrevented && st.sel) select(null); });
+  $('zin').onclick = () => svgM.transition().duration(reduce ? 0 : 300).call(zoom.scaleBy, 1.7);
+  $('zout').onclick = () => svgM.transition().duration(reduce ? 0 : 300).call(zoom.scaleBy, 1 / 1.7);
+  $('zre').onclick = () => svgM.transition().duration(reduce ? 0 : 500).call(zoom.transform, d3.zoomIdentity);
+}
+function layout() {
+  MW = mapEl.clientWidth; MH = mapEl.clientHeight; if (!geo || !MW) return;
+  proj.fitExtent([[6, 6], [MW - 6, MH - 6]], landF); path = d3.geoPath(proj); dC.clear(); cC.clear();
+  zoom.extent([[0, 0], [MW, MH]]).translateExtent([[-MW * .15, -MH * .15], [MW * 1.15, MH * 1.15]]);
+  gG.attr('d', path(d3.geoGraticule10())); gLd.attr('d', path(landF)); gK.attr('d', path(lakeF)); gR.attr('d', path(rivF));
+  gT.selectAll('path').remove(); svgM.call(zoom.transform, d3.zoomIdentity); drawMap();
+}
+function drawMap() {
+  if (!geo) return;
+  const y = st.y, rk = ranking(y); domSet = new Map(st.lay.dom ? rk.slice(0, st.top).map((o, i) => [o.c.id, i + 1]) : []);
+  const sel = st.sel && st.sel.t === 'civ' ? st.sel.id : null;
+  let act = st.lay.ter ? activeAt(y) : [];
+  if (st.lay.dom && st.dm === 'only') act = act.filter(c => domSet.has(c.id) || c.id === sel);
+  gR.style('display', st.lay.riv ? null : 'none');
+  gT.selectAll('path.ter').data(act, c => c.id).join(
+    en => en.append('path').attr('class', 'ter').attr('fill', c => c.c).attr('stroke', c => c.c)
+      .style('opacity', reduce ? 1 : 0).call(s => { if (!reduce) s.transition().duration(350).style('opacity', 1); })
+      .on('pointerenter', (e, c) => hover(c.id)).on('pointermove', (e, c) => tipAt(e, `<b>${esc(tr(c.n))}</b><span>c. ${fr(c.s, c.e)}</span>`)).on('pointerleave', () => hover(null))
+      .on('click', (e, c) => { e.stopPropagation(); select({t: 'civ', id: c.id}, true); }),
+    up => up,
+    ex => ex.classed('ter', false).classed('gone', true).call(s => reduce ? s.remove() : s.transition().duration(300).style('opacity', 0).remove())
+  ).attr('d', c => dOf(key(c, y))).classed('apx', c => c.kf[kfOf(c, y)][2] === 'h').classed('on', c => c.id === sel)
+   .classed('dim', c => !!sel && c.id !== sel).classed('hov', c => c.id === hov).classed('dom', c => st.dm === 'hl' && domSet.has(c.id));
+  gT.selectAll('path.dom').raise(); gT.select('path.on').raise();
+  const lead = rk[0];
+  $('ybd').textContent = lead && st.lay.dom ? t('largest', {n: tr(lead.c.n)}) : '';
+  overlay();
+}
+function overlay() {
+  if (!geo) return;
+  const y = st.y, k = T.k, sel = st.sel || {}, mb = mapEl.getBoundingClientRect(), yb = mapEl.querySelector('.yb').getBoundingClientRect();
+  const boxes = [[yb.left - mb.left, yb.top - mb.top, yb.right - mb.left, yb.bottom - mb.top], [MW - 60, 0, MW, 170]];
+  const hit = b => boxes.some(o => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]);
+  const inV = (x, yy) => x > 2 && x < MW - 2 && yy > 2 && yy < MH - 2;
+  // places
+  const pz = p => p.i === 1 || (p.i === 2 && (k >= 1.8 || MW >= 1100)) || k >= 3.5 || (sel.t === 'place' && sel.id === p.id);
+  const PL = PLACES.filter(p => plVis(p, y) && pz(p)).map(p => { const [x, yy] = T.apply(proj([p.lon, p.lat])); return {p, x, y: yy, on: sel.t === 'place' && sel.id === p.id}; }).filter(d => inV(d.x, d.y));
+  // events
+  const EV = st.lay.ev ? EVENTS.filter(e => evVis(e, y)).map(e => { const [x, yy] = T.apply(proj([e.lon, e.lat])); const dd = Math.abs(e.y - y), w = st.win || 5000; return {e, x, y: yy, on: sel.t === 'event' && sel.id === e.id, op: Math.max(.35, 1 - dd / w * .65), fresh: y - e.y >= 0 && y - e.y <= Math.max(3, w * .06)}; }).filter(d => inV(d.x, d.y)) : [];
+  const L2 = [], ms = MW < 600 && k < 2 ? .72 : 1;
+  for (const d of PL) boxes.push([d.x - 5, d.y - 5, d.x + 5, d.y + 5]);
+  for (const d of EV) boxes.push([d.x - 8, d.y - 8, d.x + 8, d.y + 8]);
+  const tryLab = (id, s, x, yy, cls, anchor, it, b0) => { const w = tw(s, /on|dm|el/.test(cls), it) + 6; const bx = anchor === 'start' ? [x, yy - 9, x + w, yy + 9] : [x - w / 2, yy - 9, x + w / 2, yy + 9];
+    if (bx[0] < 2 || bx[2] > MW - 2 || bx[1] < 2 || bx[3] > MH - 2) return false; if (hit(bx) && !b0) return false; boxes.push(bx); L2.push({id, s, x, y: yy, cls, anchor}); return true; };
+  // selected marker labels first
+  for (const d of PL) if (d.on) tryLab('p' + d.p.id, tr(d.p.n), d.x + 8, d.y, 'pl', 'start', false, true);
+  for (const d of EV) if (d.on) tryLab('e' + d.e.id, tr(d.e.n), d.x + 10, d.y, 'el', 'start', false, true);
+  // territory labels
+  if (st.lay.ter) {
+    const selC = sel.t === 'civ' ? sel.id : null;
+    let act = activeAt(y); if (st.lay.dom && st.dm === 'only') act = act.filter(c => domSet.has(c.id) || c.id === selC);
+    act = act.map(c => ({c, kk: key(c, y), a: c.kf[kfOf(c, y)][3]})).sort((p, q) => (q.c.id === selC) - (p.c.id === selC) || (domSet.has(q.c.id) - domSet.has(p.c.id)) || q.a - p.a);
+    for (const {c, kk} of act) {
+      const g = cenOf(kk), on = c.id === selC, r = domSet.get(c.id), nm = (k < 2 && MW < 700 ? tr(c.sn) : tr(c.n)), s = r && st.lay.dom ? `${r}. ${nm}` : nm, w = tw(s, on || !!r, !(on || r)) + 6;
+      let [px, py] = T.apply(g.c); const bw = (g.b[1][0] - g.b[0][0]) * k, bh = (g.b[1][1] - g.b[0][1]) * k;
+      if (bw < w * .8 || bh < 22) py = T.applyY(g.b[1][1]) + 11;
+      const cl = 'lb' + (on ? ' on' : r ? ' dm' : ''), it = !(on || r);
+      if (!tryLab('c' + c.id, s, px, py, cl, 'middle', it) && !tryLab('c' + c.id, s, px, py - 24, cl, 'middle', it) && !tryLab('c' + c.id, s, px, py + 24, cl, 'middle', it) && (on || r === 1)) tryLab('c' + c.id, s, px, py, cl, 'middle', it, true);
+    }
+  }
+  // event labels (close in time), then place labels by importance
+  for (const d of EV.filter(d => !d.on && Math.abs(d.e.y - y) <= Math.max(10, (st.win || 400) / 4)).sort((a, b) => Math.abs(a.e.y - y) - Math.abs(b.e.y - y))) tryLab('e' + d.e.id, tr(d.e.n), d.x + 10, d.y, 'el', 'start');
+  for (const d of PL.filter(d => !d.on && (d.p.i === 1 ? k >= 1.4 || MW >= 900 : d.p.i === 2 ? k >= 2.5 : k >= 5)).sort((a, b) => a.p.i - b.p.i)) tryLab('p' + d.p.id, tr(d.p.n), d.x + 7, d.y, 'pl', 'start');
+  gO.selectAll('text').data(L2, d => d.id).join('text').attr('class', d => d.cls.split(' ')[0] === 'lb' ? d.cls : d.cls).attr('x', d => d.x).attr('y', d => d.y).attr('dy', '.35em').attr('text-anchor', d => d.anchor).text(d => d.s);
+  // place markers
+  gP.selectAll('g.pm').data(PL, d => d.p.id).join(en => { const g = en.append('g').attr('class', 'pm');
+      g.append('circle').attr('class', 'hit').attr('r', 11); g.append('path');
+      g.on('pointerenter', (e, d) => tipAt(e, `<b>${esc(tr(d.p.n))}</b><span>${t(d.p.k)} · ${pPer(d.p)}</span>`)).on('pointermove', (e, d) => tipAt(e, `<b>${esc(tr(d.p.n))}</b><span>${t(d.p.k)} · ${pPer(d.p)}</span>`)).on('pointerleave', () => { tip.hidden = true; })
+       .on('click', (e, d) => { e.stopPropagation(); select({t: 'place', id: d.p.id}); }); return g; })
+    .classed('on', d => d.on).attr('transform', d => `translate(${d.x},${d.y}) scale(${ms})`)
+    .select('path').attr('class', d => d.p.k === 'capital' ? 'cap' : d.p.k === 'city' ? 'cty' : 'sit')
+    .attr('d', d => { const r = (d.p.i === 1 ? 4.2 : 3.4) + (d.on ? 1.5 : 0); return d.p.k === 'site' ? `M0,${-r - 1}L${r + .8},${r * .8}H${-r - .8}Z` : d.p.k === 'capital' ? `M${-r},${-r}H${r}V${r}H${-r}Z` : `M${r},0A${r},${r} 0 1,1 ${-r},0A${r},${r} 0 1,1 ${r},0`; });
+  // event markers
+  gE.selectAll('g.em').data(EV, d => d.e.id).join(en => { const g = en.append('g').attr('class', 'em');
+      g.append('circle').attr('class', 'pulse'); g.append('circle').attr('class', 'hit').attr('r', 13); g.append('circle').attr('class', 'bd').attr('r', 7.5); g.append('path').attr('class', 'gl');
+      g.on('pointerenter', (e, d) => tipAt(e, `<b>${esc(tr(d.e.n))}</b><span>${fy(d.e.y)} · ${t('K_' + d.e.k)}</span>`)).on('pointermove', (e, d) => tipAt(e, `<b>${esc(tr(d.e.n))}</b><span>${fy(d.e.y)} · ${t('K_' + d.e.k)}</span>`)).on('pointerleave', () => { tip.hidden = true; })
+       .on('click', (e, d) => { e.stopPropagation(); select({t: 'event', id: d.e.id}); }); return g; })
+    .classed('on', d => d.on).attr('transform', d => `translate(${d.x},${d.y}) scale(${ms})`).style('opacity', d => d.on ? 1 : d.op)
+    .call(g => { g.select('.bd').attr('fill', d => KCOL[d.e.k]); g.select('.gl').attr('d', d => GLY[d.e.k][0]).classed('f', d => GLY[d.e.k][1]); g.select('.pulse').attr('stroke', d => KCOL[d.e.k]).style('display', d => d.fresh && st.playing ? null : 'none'); });
+  gE.select('g.em.on').raise();
+}
+const pPer = p => p.b >= MAX ? t('since', {a: fy(p.a)}) : `c. ${fr(p.a, p.b)}`;
+function tipAt(e, html) {
+  if (e.pointerType !== 'mouse') return;
+  const r = mapEl.getBoundingClientRect(); tip.innerHTML = html; tip.hidden = false;
+  let x = e.clientX - r.left + 14, y = e.clientY - r.top + 14;
+  if (x + tip.offsetWidth > MW - 6) x -= tip.offsetWidth + 28; if (y + tip.offsetHeight > MH - 6) y -= tip.offsetHeight + 28;
+  tip.style.transform = `translate(${x}px,${y}px)`;
+}
+function hover(id) {
+  hov = id; if (!id) tip.hidden = true;
+  if (gT) gT.selectAll('path.ter').classed('hov', c => c.id === hov);
+  document.querySelectorAll('#list [data-id]').forEach(b => b.classList.toggle('hov', b.dataset.id === hov));
+  tsvg.querySelectorAll('.row').forEach(g => g.classList.toggle('hov', g.dataset.id === hov));
+}
+function zoomBox(b, k0) {
+  if (!geo) return;
+  const [[x0, y0], [x1, y1]] = b, kk = Math.max(1, Math.min(k0 || 8, .82 / Math.max((x1 - x0) / MW, (y1 - y0) / MH)));
+  const tt = d3.zoomIdentity.translate(MW / 2, MH / 2).scale(kk).translate(-(x0 + x1) / 2, -(y0 + y1) / 2);
+  (reduce ? svgM : svgM.transition().duration(800)).call(zoom.transform, tt);
+}
+const zoomCiv = c => { if (!geo || !c.kf.length) return; const i = kfOf(c, st.y), f = feats.get(c.id + '|' + (i >= 0 && alive(c, st.y) ? i : kfNear(c, alive(c, st.y) ? st.y : c.s))); if (f) zoomBox(path.bounds(f), 7); };
+const zoomPt = (lon, lat, k) => { if (!geo) return; const [x, y] = proj([lon, lat]), kk = Math.max(T.k, k), tt = d3.zoomIdentity.translate(MW / 2, MH / 2).scale(kk).translate(-x, -y); (reduce ? svgM : svgM.transition().duration(800)).call(zoom.transform, tt); };
+const BOX = {med: [[-12, 20], [62, 50]], afr: [[-20, -36], [52, 37]], sas: [[50, 5], [95, 45]], eas: [[88, -10], [142, 50]], stp: [[20, 30], [135, 62]], ame: [[-118, -38], [-55, 40]]};
+function zoomReg() {
+  if (!geo) return;
+  if (st.reg === 'all') return (reduce ? svgM : svgM.transition().duration(700)).call(zoom.transform, d3.zoomIdentity);
+  const [[a, b], [c, d]] = BOX[st.reg], p = [[a, b], [c, b], [a, d], [c, d], [(a + c) / 2, b], [(a + c) / 2, d]].map(q => proj(q));
+  zoomBox([[Math.min(...p.map(q => q[0])), Math.min(...p.map(q => q[1]))], [Math.max(...p.map(q => q[0])), Math.max(...p.map(q => q[1]))]], 6);
+}
+
+/* ---------- panel ---------- */
+let lastList = '', lastDet = '';
+function drawPanel(force) {
+  const y = st.y, ul = $('list'); let html = '', sig = '';
+  document.querySelectorAll('.tabs [data-tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === st.tab));
+  const selId = st.sel ? st.sel.t + st.sel.id : '';
+  if (st.tab === 'dom') {
+    const rk = ranking(y), mx = rk.length ? rk[0].a : 1;
+    $('lh').textContent = t('domh', {y: fy(y)}); $('ln').textContent = ''; $('lnote').textContent = t('domnote');
+    sig = 'd' + rk.slice(0, 10).map(o => o.c.id + Math.round(o.a / 1e4)).join() + selId;
+    html = rk.length ? rk.slice(0, 10).map((o, i) => `<li><button data-id="${o.c.id}" class="rk${i < st.top ? ' top' : ''}${st.sel && st.sel.t === 'civ' && st.sel.id === o.c.id ? ' on' : ''}" style="--c:${o.c.c}"><span class="no">${i + 1}</span><i></i><span class="n">${esc(tr(o.c.n))}</span><span class="d">${kmS(o.a)}</span><span class="pg"><b style="width:${(100 * o.a / mx).toFixed(1)}%"></b></span></button></li>`).join('') : `<li class="empty">${t('civempty')}</li>`;
+  } else if (st.tab === 'civ') {
+    const act = livingAt(y).sort((a, b) => a.s - b.s);
+    $('lh').textContent = t('civh', {y: fy(y)}); $('ln').textContent = t('nciv', {n: act.length}) + (st.reg === 'all' ? '' : t('inreg')); $('lnote').textContent = '';
+    sig = 'c' + act.map(c => c.id).join() + selId;
+    html = act.length ? act.map(c => `<li><button data-id="${c.id}" class="${st.sel && st.sel.t === 'civ' && st.sel.id === c.id ? 'on' : ''}" style="--c:${c.c}"><i></i><span class="n">${esc(tr(c.n))}</span><span class="d">${fr(c.s, c.e)}</span><span class="pg"><b data-p="${c.id}"></b></span></button></li>`).join('') : `<li class="empty">${t('civempty')}</li>`;
+  } else {
+    const ev = EVENTS.filter(e => evVis(e, y)).sort((a, b) => Math.abs(a.y - y) - Math.abs(b.y - y)).slice(0, 14);
+    $('lh').textContent = t('evh', {y: fy(y)}); $('ln').textContent = t('nev', {n: EVENTS.filter(e => evVis(e, y)).length}); $('lnote').textContent = '';
+    sig = 'e' + ev.map(e => e.id).join() + selId;
+    html = ev.length ? ev.map(e => `<li><button data-ev="${e.id}" class="ev${st.sel && st.sel.t === 'event' && st.sel.id === e.id ? ' on' : ''}" style="--c:${KCOL[e.k]}">${glyph(e.k, 16)}<span class="n">${esc(tr(e.n))}</span><span class="d">${fy(e.y)}</span></button></li>`).join('') : `<li class="empty">${t('evempty')}</li>`;
+  }
+  ul.className = 'al' + (st.tab === 'civ' ? ' two' : '');
+  if (force || sig !== lastList) { lastList = sig; ul.innerHTML = html; }
+  if (st.tab === 'civ') ul.querySelectorAll('[data-p]').forEach(b => { const c = byId[b.dataset.p]; b.style.width = (100 * (y - c.s) / (c.e - c.s)).toFixed(1) + '%'; });
+  drawDetail(force);
+}
+const glyph = (k, s) => `<svg width="${s}" height="${s}" viewBox="-8 -8 16 16" aria-hidden="true"><circle r="7.5" fill="${KCOL[k]}"/><path d="${GLY[k][0]}" ${GLY[k][1] ? 'fill="#fff"' : 'fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round"'}/></svg>`;
+const pIcon = (k, s) => `<svg width="${s}" height="${s}" viewBox="-7 -7 14 14" aria-hidden="true"><path d="${k === 'site' ? 'M0,-5L4.6,4H-4.6Z' : k === 'capital' ? 'M-4,-4H4V4H-4Z' : 'M4,0A4,4 0 1,1 -4,0A4,4 0 1,1 4,0'}" fill="${k === 'city' ? 'none' : 'currentColor'}" stroke="currentColor" stroke-width="1.6"/></svg>`;
+function drawDetail(force) {
+  const el = $('detail'), s = st.sel, y = st.y;
+  if (!s) { if (force || lastDet !== 'none') { lastDet = 'none'; el.innerHTML = `<p class="hint">${t('hint')}</p>`; } return; }
+  if (s.t === 'civ') {
+    const c = byId[s.id]; if (!c) return;
+    const on = alive(c, y), i = c.kf.length ? (on ? kfOf(c, y) : kfNear(c, c.s)) : -1, k = i >= 0 ? c.kf[i] : null, rk = ranking(y), pos = rk.findIndex(o => o.c.id === c.id);
+    const sig = ['c', c.id, on, i, pos, st.lang].join(); if (!force && sig === lastDet) return; lastDet = sig;
+    const pk = c.kf.length ? c.kf.reduce((b, q) => q[3] > b[3] ? q : b, c.kf[0]) : null, pky = pk ? Math.min(Math.max(pk[0], c.s), c.e, MAX) : null;
+    const near = k && !(k[0] <= y && y <= k[1]) ? t('near') : '';
+    const now = !on ? `<dd>${y < c.s ? t('notyet') : t('gone')}</dd>` : !k ? `<dd>${t('noterr')}</dd>` : k ? `<dd>${km(k[3])}<small>${t('bmap', {a: k[0] === k[1] ? fy(k[0]) : fr(k[0], k[1])})}${near}</small>${k[2] === 'h' ? `<small>${t('apx')}</small>` : ''}</dd>` : '<dd>—</dd>';
+    el.innerHTML = `<div class="dh"><span class="sw" style="--c:${c.c}"></span><div><h3>${esc(tr(c.n))}</h3><div class="sub">${esc(tr(REGS.find(r => r.id === c.r).n))}${c.city ? ' · ' + esc(tr(c.city)) : ''}</div></div><button class="x" data-x aria-label="${t('close')}">×</button></div>
+    <dl class="facts"><div><dt>${t('life')}</dt><dd>c. ${fr(c.s, c.e)}<small>${t('years', {n: yrs(c.s, c.e)})}</small></dd></div>
+    <div><dt>${t('inY', {y: fy(y)})}</dt>${now}</div>
+    ${on && pos >= 0 ? `<div><dt>${t('rank', {y: fy(y)})}</dt><dd>${t('of', {r: pos + 1, n: rk.length})}</dd></div>` : ''}
+    ${pk ? `<div><dt>${t('widest')}</dt><dd>${km(pk[3])}<small>${t('onmap', {a: pk[0] === pk[1] ? fy(pk[0]) : fr(pk[0], pk[1])})}</small></dd></div>` : ''}</dl>
+    <p class="ds">${esc(tr(c.d))}</p>
+    <div class="jumps"><button class="chip" data-j="${Math.max(c.s, MIN)}">${t('rise')} · ${fy(c.s)}</button>${pky != null ? `<button class="chip" data-j="${pky}">${t('peak')} · ${fy(pky)}</button>` : ''}<button class="chip" data-j="${Math.min(c.e, MAX)}">${t('fall')} · ${fy(c.e)}</button></div>`;
+  } else if (s.t === 'place') {
+    const p = plById[s.id]; if (!p) return; const sig = ['p', p.id, st.lang].join(); if (!force && sig === lastDet) return; lastDet = sig; const c = byId[p.c];
+    el.innerHTML = `<div class="dh"><span style="margin-top:2px">${pIcon(p.k, 18)}</span><div><h3>${esc(tr(p.n))}</h3><div class="sub">${t(p.k)} · ${esc(tr(REGS.find(r => r.id === p.r).n))}</div></div><button class="x" data-x aria-label="${t('close')}">×</button></div>
+    <dl class="facts"><div><dt>${t('period')}</dt><dd>${pPer(p)}</dd></div>${c ? `<div><dt>${t('civ')}</dt><dd><button class="chip" data-civ="${c.id}"><span class="sw" style="--c:${c.c};margin:0"></span>${esc(tr(c.n))}</button></dd></div>` : ''}</dl>
+    <p class="ds">${esc(tr(p.d))}</p><div class="jumps"><button class="chip" data-zp="1">${t('zoom')}</button></div>`;
+  } else {
+    const e = evById[s.id]; if (!e) return; const sig = ['e', e.id, st.lang].join(); if (!force && sig === lastDet) return; lastDet = sig;
+    el.innerHTML = `<div class="dh"><span style="margin-top:2px">${glyph(e.k, 18)}</span><div><h3>${esc(tr(e.n))}</h3><div class="sub">${fy(e.y)} · ${t('K_' + e.k)}</div></div><button class="x" data-x aria-label="${t('close')}">×</button></div>
+    <p class="ds" style="margin-top:12px">${esc(tr(e.d))}</p>
+    ${e.cs.length ? `<dl class="facts"><div><dt>${t('involved')}</dt><dd class="jumps">${e.cs.map(id => byId[id]).map(c => `<button class="chip" data-civ="${c.id}"><span class="sw" style="--c:${c.c};margin:0"></span>${esc(tr(c.sn))}</button>`).join('')}</dd></div></dl>` : ''}
+    <div class="jumps"><button class="chip" data-j="${e.y}" data-ze="1">${t('goto', {y: fy(e.y)})}</button></div>`;
+  }
+}
+$('detail').addEventListener('click', e => {
+  if (e.target.closest('[data-x]')) return select(null);
+  const cv2 = e.target.closest('[data-civ]'); if (cv2) { const c = byId[cv2.dataset.civ]; stop(); if (!alive(c, st.y)) setYear(Math.max(c.s, MIN)); return select({t: 'civ', id: c.id}, true); }
+  const j = e.target.closest('[data-j]'); if (j) { stop(); setYear(+j.dataset.j); if (st.sel.t === 'civ') zoomCiv(byId[st.sel.id]); else if (st.sel.t === 'event') { const ev = evById[st.sel.id]; zoomPt(ev.lon, ev.lat, 4); } return; }
+  if (e.target.closest('[data-zp]')) { const p = plById[st.sel.id]; zoomPt(p.lon, p.lat, 6); }
+});
+$('list').addEventListener('click', e => {
+  const b = e.target.closest('[data-id]'); if (b) return select(st.sel && st.sel.t === 'civ' && st.sel.id === b.dataset.id ? null : {t: 'civ', id: b.dataset.id}, true);
+  const v = e.target.closest('[data-ev]'); if (v) { const ev = evById[v.dataset.ev]; stop(); setYear(ev.y); select({t: 'event', id: ev.id}); zoomPt(ev.lon, ev.lat, 4); }
+});
+$('list').addEventListener('pointerover', e => { const b = e.target.closest('[data-id]'); if (b && e.pointerType === 'mouse') hover(b.dataset.id); });
+$('list').addEventListener('pointerleave', () => hover(null));
+document.querySelector('.tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) { st.tab = b.dataset.tab; save(); drawPanel(true); } });
+function select(s, z) { st.sel = s; save(); drawMap(); drawPanel(true); tlMark(); if (s && z && s.t === 'civ') zoomCiv(byId[s.id]); }
+
+/* ---------- timeline ---------- */
+const tlf = $('tlf'), tsvg = $('tsvg');
+let tx = null, tW = 0;
+function podium() {
+  const runs = [[], [], []];
+  for (let y = MIN; y <= MAX; y += 10) { const yy = y === 0 ? 1 : y, rk = ranking(yy);
+    for (let r = 0; r < 3; r++) { const id = rk[r] ? rk[r].c.id : null, R = runs[r], last = R[R.length - 1];
+      if (last && last.id === id) last.b = y + 10; else R.push({id, a: y, b: y + 10}); } }
+  return runs.map(R => R.filter(s => s.id));
+}
+function drawTL() {
+  const W = tlf.clientWidth; if (!W || !DATA) return; tW = W;
+  const narrow = W < 560, lw = narrow ? 96 : 184, rh = 21, top = 30, a = lw + 10, b = W - 14;
+  tx = v => a + (b - a) * (v - MIN) / (MAX - MIN); tx.inv = px => MIN + (px - a) / (b - a) * (MAX - MIN); tx.a = a;
+  const ticks = b - a < 520 ? [-3000, -1500, 1, 1500] : b - a < 900 ? [-3000, -2000, -1000, 1, 1000] : [-3000, -2500, -2000, -1500, -1000, -500, 1, 500, 1000, 1500];
+  let yy = top + 6, s = '';
+  // podium band
+  const P = podium(), ph = 16;
+  s += `<text class="rh" x="0" y="${yy + 12}">${t('podium')}</text>`;
+  P.forEach((R, r) => { s += `<text x="${lw}" y="${yy + r * (ph + 2) + ph / 2}" dy=".35em" text-anchor="end">${st.lang === 'pt' ? (r + 1) + 'º' : '#' + (r + 1)}</text>`;
+    for (const g of R) { const c = byId[g.id], x0 = tx(Math.max(g.a, MIN)), x1 = tx(Math.min(g.b, MAX)), w = x1 - x0, nm = tr(c.sn);
+      s += `<g class="seg" data-id="${c.id}"><rect x="${x0}" y="${yy + r * (ph + 2)}" width="${Math.max(1, w)}" height="${ph}" fill="${c.c}"/>${w > tw(nm) + 10 ? `<text x="${x0 + 5}" y="${yy + r * (ph + 2) + ph / 2}" dy=".35em">${esc(nm)}</text>` : ''}</g>`; } });
+  yy += 3 * (ph + 2) + 14;
+  // events row
+  const evs = EVENTS.filter(e => st.evk[e.k] && inReg(e));
+  s += `<text class="rh" x="0" y="${yy + 12}">${t('evrow')}</text>`;
+  let lastX = -99, lane = 0;
+  for (const e of evs) { const x = tx(e.y); lane = x - lastX < 14 ? (lane + 1) % 2 : 0; lastX = x;
+    s += `<g class="tev" data-ev="${e.id}" transform="translate(${x},${yy + 9 + lane * 13})"><circle class="bd" r="6" fill="${KCOL[e.k]}"/><path d="${GLY[e.k][0]}" transform="scale(.8)" ${GLY[e.k][1] ? 'fill="#fff"' : 'fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"'}/><title>${esc(fy(e.y) + ' · ' + tr(e.n))}</title></g>`; }
+  yy += 40;
+  const rows = [];
+  for (const r of REGS) { yy += 10; rows.push({h: r, y: yy}); yy += 22; for (const c of CIVS.filter(c => c.r === r.id).sort((p, q) => p.s - q.s)) { rows.push({c, y: yy}); yy += rh; } }
+  const H = yy + 10; tlf.style.height = H + 'px';
+  let s0 = ticks.map(tk => { const hw = tw(fy(tk), false) / 2 + 2, lx = Math.max(a + hw, Math.min(W - hw, tx(tk))); return `<line class="gr" x1="${tx(tk)}" x2="${tx(tk)}" y1="${top - 8}" y2="${H}"/><text class="axl" x="${lx}" y="${top - 14}" text-anchor="middle">${fy(tk)}</text>`; }).join('');
+  s0 += `<clipPath id="tcl"><rect x="${a}" y="0" width="${b - a}" height="${H}"/></clipPath>`;
+  for (const r of rows) {
+    if (r.h) { s0 += `<text class="rh" x="0" y="${r.y + 14}">${esc(tr(r.h.n))}</text>`; continue; }
+    const c = r.c, x0 = tx(Math.max(c.s, MIN - 60)), x1 = tx(Math.min(c.e, MAX + 60));
+    s0 += `<g class="row${inReg(c) ? '' : ' dim'}" data-id="${c.id}"><rect class="hit" x="0" y="${r.y}" width="${W}" height="${rh}" rx="4"/><text class="nm" x="${lw}" y="${r.y + rh / 2}" dy=".35em" text-anchor="end">${esc(narrow ? tr(c.sn) : tr(c.n))}</text>`
+      + `<g clip-path="url(#tcl)"><rect class="br" x="${x0}" y="${r.y + 5}" width="${Math.max(3, x1 - x0)}" height="${rh - 10}" rx="4" fill="${c.c}"/>${c.kf.map(k => k[0]).filter(v => v > c.s && v < MAX).map(v => `<line class="sn" x1="${tx(v)}" x2="${tx(v)}" y1="${r.y + 8}" y2="${r.y + rh - 8}"/>`).join('')}</g></g>`;
+  }
+  s0 += `<g>${s}</g>`;
+  s0 += `<g class="cur"><line id="cl" y1="${top - 6}" y2="${H}"/><text id="clt" y="${top - 14}" text-anchor="middle"></text></g>`;
+  tsvg.setAttribute('viewBox', `0 0 ${W} ${H}`); tsvg.innerHTML = s0; tlMark();
+}
+function tlMark() {
+  if (!tx) return; const X = tx(st.y), cl = $('cl'), tt = $('clt');
+  if (cl) { cl.setAttribute('x1', X); cl.setAttribute('x2', X); tt.textContent = fy(st.y); const w = tw(fy(st.y), true) / 2 + 4; const lx = Math.max(tx.a + w, Math.min(tW - w, X)); tt.setAttribute('x', lx);
+    tsvg.querySelectorAll('.axl').forEach(n => n.style.opacity = Math.abs(+n.getAttribute('x') - lx) < w + 34 ? 0 : 1); }
+  const sc = st.sel && st.sel.t === 'civ' ? st.sel.id : null;
+  tsvg.querySelectorAll('.row').forEach(g => { const c = byId[g.dataset.id]; g.classList.toggle('act', alive(c, st.y)); g.classList.toggle('on', c.id === sc); });
+}
+let drag = null;
+const tlYear = e => Math.round(tx.inv(e.clientX - tsvg.getBoundingClientRect().left));
+tsvg.addEventListener('pointerdown', e => { if (!tx) return; const g = e.target.closest('[data-id],[data-ev]'); drag = {x: e.clientX, id: g?.dataset.id, ev: g?.dataset.ev, moved: false, chart: e.clientX - tsvg.getBoundingClientRect().left > tx.a - 6}; });
+tsvg.addEventListener('pointermove', e => {
+  if (!drag) { if (e.pointerType === 'mouse') { const g = e.target.closest('.row[data-id],.seg[data-id]'); if ((g?.dataset.id || null) !== hov) hover(g?.dataset.id || null); } return; }
+  if (!drag.moved && Math.abs(e.clientX - drag.x) > 5 && drag.chart) { drag.moved = true; try { tsvg.setPointerCapture(e.pointerId); } catch (_) {} }
+  if (drag.moved) { stop(); setYear(tlYear(e)); }
+});
+tsvg.addEventListener('pointerup', e => {
+  if (drag && !drag.moved) {
+    stop();
+    if (drag.ev) { const ev = evById[drag.ev]; setYear(ev.y); select({t: 'event', id: ev.id}); zoomPt(ev.lon, ev.lat, 4); drag = null; return; }
+    const c = byId[drag.id];
+    if (drag.chart) setYear(tlYear(e)); else if (c && !alive(c, st.y)) setYear(Math.max(c.s, MIN));
+    if (c) { if (!inReg(c)) setRegion('all', false); select({t: 'civ', id: c.id}, true); }
+  }
+  drag = null;
+});
+tsvg.addEventListener('pointercancel', () => drag = null);
+tsvg.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && !drag) hover(null); });
+
+/* ---------- controls & filters ---------- */
+const slider = $('yr'), playB = $('play');
+function setYear(v) {
+  v = Math.max(MIN, Math.min(MAX, Math.round(v))); if (v === 0) v = 1;
+  st.y = v; slider.value = v; slider.setAttribute('aria-valuetext', fy(v)); $('yb').textContent = fy(v);
+  drawMap(); drawPanel(); tlMark(); save();
+}
+let raf = 0, last = 0, acc = 0;
+function tick(tm) {
+  if (!st.playing) return;
+  if (last) { acc += (tm - last) / 1000 * st.speed; const n = Math.floor(acc); if (n) { acc -= n; let v = st.y + n; if (st.y < 0 && v >= 0) v++; if (v >= MAX) { setYear(MAX); return stop(); } setYear(v); } }
+  last = tm; raf = requestAnimationFrame(tick);
+}
+const icoPlay = '<path d="M4 2l12 7-12 7z"/>', icoPause = '<path d="M4 2h3.5v14H4zM10.5 2H14v14h-3.5z"/>';
+function play() { if (st.y >= MAX) setYear(MIN); st.playing = true; last = 0; acc = 0; playB.setAttribute('aria-label', t('pause')); $('pi').innerHTML = icoPause; raf = requestAnimationFrame(tick); }
+function stop() { if (!st.playing) return; st.playing = false; cancelAnimationFrame(raf); playB.setAttribute('aria-label', t('play')); $('pi').innerHTML = icoPlay; overlay(); }
+playB.onclick = () => st.playing ? stop() : play();
+slider.addEventListener('input', () => { stop(); setYear(+slider.value); });
+slider.addEventListener('keydown', e => { const d = {ArrowLeft: -10, ArrowDown: -10, ArrowRight: 10, ArrowUp: 10, PageDown: -100, PageUp: 100}[e.key]; if (d) { e.preventDefault(); stop(); setYear(st.y + d * (e.shiftKey ? 10 : 1)); } });
+$('back').onclick = () => { stop(); setYear(st.y - 100); }; $('fwd').onclick = () => { stop(); setYear(st.y + 100); };
+document.addEventListener('keydown', e => { if (e.key === ' ' && e.target === document.body) { e.preventDefault(); st.playing ? stop() : play(); } });
+const spEl = document.querySelector('.sp'), markSp = () => spEl.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.s === st.speed));
+spEl.addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (b) { st.speed = +b.dataset.s; markSp(); save(); } });
+$('moments').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (!b) return; const m = MOMENTS[+b.dataset.m]; stop(); if (!inReg(byId[m.c])) setRegion('all', false); setYear(m.y); select({t: 'civ', id: m.c}, true); });
+function setRegion(id, z) {
+  st.reg = id; if (st.sel) { const o = st.sel.t === 'civ' ? byId[st.sel.id] : st.sel.t === 'place' ? plById[st.sel.id] : evById[st.sel.id]; if (o && !inReg(o)) st.sel = null; }
+  save(); buildFilters(); drawMap(); drawPanel(true); drawTL(); drawSpark(); if (z) zoomReg();
+}
+function buildFilters() {
+  const P = (on) => `aria-pressed="${!!on}"`;
+  const lic = {ter: `<svg width="16" height="16" viewBox="0 0 16 16"><path d="M2 4l5-2 7 3-1 8-6 1-5-4z" fill="#c4553a" fill-opacity=".6" stroke="#c4553a"/></svg>`, city: pIcon('capital', 14), site: pIcon('site', 14), ev: glyph('battle', 16), dom: '<b style="font-size:13px">1.</b>', riv: `<svg width="16" height="16" viewBox="0 0 16 16"><path d="M1 12c4-1 3-6 7-6s3-4 7-4" fill="none" stroke="#86afba" stroke-width="2"/></svg>`};
+  $('flay').innerHTML = ['ter', 'city', 'site', 'ev', 'dom', 'riv'].map(k => `<button class="chip" data-lay="${k}" ${P(st.lay[k])}>${lic[k]}${t('L_' + k)}</button>`).join('');
+  $('freg').innerHTML = [{id: 'all', n: [t('all'), t('all')]}, ...REGS].map(r => `<button class="chip" data-r="${r.id}" ${P(st.reg === r.id)}>${esc(tr(r.n))}</button>`).join('');
+  $('ftop').innerHTML = [1, 3, 5].map(n => `<button data-top="${n}" ${P(st.top === n)}>${t('top')} ${n}</button>`).join('');
+  $('fdm').innerHTML = ['hl', 'only'].map(m => `<button data-dm="${m}" ${P(st.dm === m)}>${t(m)}</button>`).join('');
+  $('fdm').style.marginLeft = '8px';
+  $('fevk').innerHTML = KINDS.map(k => `<button class="chip" data-evk="${k}" ${P(st.evk[k])}>${glyph(k, 16)}${t('K_' + k)}</button>`).join('');
+  $('fwin').innerHTML = [25, 100, 250, 0].map(w => `<button data-win="${w}" ${P(st.win === w)}>${t('W_' + (w || 'all'))}</button>`).join('');
+  $('fimp').innerHTML = [1, 3].map(i => `<button data-imp="${i}" ${P(st.imp === i)}>${t('imp' + i)}</button>`).join('');
+  const off = ['ter', 'city', 'site', 'ev', 'dom', 'riv'].filter(k => !st.lay[k]).length + KINDS.filter(k => !st.evk[k]).length + (st.reg !== 'all');
+  $('fsum').textContent = off ? (st.lang === 'pt' ? `${off} ajuste${off > 1 ? 's' : ''} ativo${off > 1 ? 's' : ''}` : `${off} active`) : '';
+}
+document.querySelector('.fg').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (d.lay) st.lay[d.lay] = st.lay[d.lay] ? 0 : 1;
+  else if (d.r) return setRegion(d.r, true);
+  else if (d.top) st.top = +d.top; else if (d.dm) st.dm = d.dm;
+  else if (d.evk) st.evk[d.evk] = st.evk[d.evk] ? 0 : 1;
+  else if (d.win) st.win = +d.win; else if (d.imp) st.imp = +d.imp; else return;
+  save(); buildFilters(); drawMap(); drawPanel(true); if (d.evk) drawTL();
+});
+function drawSpark() {
+  const el = $('spark'), W = el.clientWidth, H = el.clientHeight; if (!W || !DATA) return;
+  const pts = []; for (let y = MIN; y <= MAX; y += 10) pts.push([y, CIVS.filter(c => alive(c, y) && inReg(c)).length]);
+  const mx = Math.max(1, ...pts.map(p => p[1])), x = y => 9 + (W - 18) * (y - MIN) / (MAX - MIN), v = n => H - 2 - (H - 6) * n / mx;
+  el.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  el.innerHTML = `<path d="M${x(MIN)},${H}${pts.map(p => `L${x(p[0]).toFixed(1)},${v(p[1]).toFixed(1)}`).join('')}L${x(MAX)},${H}Z"/>`;
+}
+function applyLang() {
+  document.documentElement.lang = st.lang === 'pt' ? 'pt-BR' : 'en';
+  document.querySelectorAll('[data-t]').forEach(n => n.textContent = t(n.dataset.t));
+  document.querySelectorAll('.lang [data-l]').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === st.lang));
+  $('srcp').innerHTML = t('src'); $('stmin').textContent = fy(MIN); $('stmax').textContent = fy(MAX);
+  playB.setAttribute('aria-label', t(st.playing ? 'pause' : 'play')); $('back').setAttribute('aria-label', t('back')); $('fwd').setAttribute('aria-label', t('fwd'));
+  slider.setAttribute('aria-label', t('year')); spEl.setAttribute('aria-label', t('speed')); $('moments').setAttribute('aria-label', t('moments'));
+  $('zin').setAttribute('aria-label', t('zoom'));
+  $('moments').innerHTML = MOMENTS.map((m, i) => `<button class="chip" data-m="${i}"><b>${fy(m.y)}</b> · ${esc(tr(m.t))}</button>`).join('');
+  if (DATA) { buildFilters(); markSp(); setYear(st.y); drawPanel(true); drawTL(); }
+}
+document.querySelector('.lang').addEventListener('click', e => { const b = e.target.closest('[data-l]'); if (b) { st.lang = b.dataset.l; save(); dC.clear(); applyLang(); overlay(); } });
+
+/* ---------- start ---------- */
+const roT = new ResizeObserver(() => { if (tlf.clientWidth !== tW) drawTL(); drawSpark(); }); roT.observe(tlf);
+async function fetchProg(url, cb) {
+  const res = await fetch(url); if (!res.ok) throw new Error(res.status);
+  const rd = res.body.getReader(), parts = []; let got = 0;
+  for (;;) { const {done, value} = await rd.read(); if (done) break; parts.push(value); got += value.length; cb && cb(got); }
+  return JSON.parse(await new Blob(parts).text());
+}
+async function start() {
+  applyLang(); ld.textContent = hasD3 ? t('loading', {k: 0}) : t('nolib');
+  if (window.innerWidth < 600) $('flt').open = false;
+  try { DATA = await fetchProg('atlas.json'); } catch (e) { ld.textContent = t('failed'); return; }
+  REGS = DATA.regions; CIVS = DATA.civs; PLACES = DATA.places; EVENTS = DATA.events;
+  byId = Object.fromEntries(CIVS.map(c => [c.id, c])); plById = Object.fromEntries(PLACES.map(p => [p.id, p])); evById = Object.fromEntries(EVENTS.map(e => [e.id, e]));
+  if (st.sel && !({civ: byId, place: plById, event: evById}[st.sel.t] || {})[st.sel.id]) st.sel = null;
+  if (st.reg !== 'all' && !BOX[st.reg]) st.reg = 'all';
+  if (QS && st.sel) { const o = st.sel.t === 'civ' ? byId[st.sel.id] : st.sel.t === 'place' ? plById[st.sel.id] : evById[st.sel.id]; if (o && !inReg(o)) st.reg = 'all'; if (!Q.has('y') && o) st.y = st.sel.t === 'event' ? o.y : st.sel.t === 'place' ? Math.max(o.a, MIN) : Math.max(o.s, MIN); }
+  applyLang(); drawSpark();
+  if (!hasD3) return;
+  try { geo = await fetchProg('geo.json', g => ld.textContent = t('loading', {k: nf(Math.round(g / 1024))})); } catch (e) { ld.textContent = t('failed'); return; }
+  landF = topojson.feature(geo, geo.objects.land); lakeF = topojson.feature(geo, geo.objects.lakes); rivF = topojson.feature(geo, geo.objects.rivers);
+  for (const f of topojson.feature(geo, geo.objects.t).features) feats.set(f.id, f);
+  ld.remove(); layout(); drawPanel(true);
+  new ResizeObserver(() => { if (mapEl.clientWidth !== MW || mapEl.clientHeight !== MH) layout(); }).observe(mapEl);
+  if (st.reg !== 'all' && !QS) zoomReg(); else if (st.sel && st.sel.t === 'civ') zoomCiv(byId[st.sel.id]);
+  else if (st.sel && st.sel.t === 'place') zoomPt(plById[st.sel.id].lon, plById[st.sel.id].lat, 5);
+  else if (st.sel && st.sel.t === 'event') zoomPt(evById[st.sel.id].lon, evById[st.sel.id].lat, 4);
+}
+start();
+}
+</script>
+</body>
+</html>
